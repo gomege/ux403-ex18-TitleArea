@@ -1,0 +1,401 @@
+# UX403 Exercise 18: Create the Title Area of an Analytical List Page
+
+## Objective
+
+The **title area** of an Analytical List Page (ALP) gets a **KPI tag** *SBC* (*Sales by Customers*) that shows the total gross amount. Selecting the tag opens a KPI card with a column chart of the gross amount per customer.
+
+In the course, this exercise extends the view `ZCDS_UX403_ALP_##` and the app from Ex16/Ex17. Here it is built as an **independent copy**: the Ex17 final state under new names, plus the Ex18 changes. Ex16 and Ex17 stay unchanged.
+
+**State of this repository: starter setup (15.12.2026).** The repository structure, conventions and backend source are prepared. The backend objects and the Fiori Elements app do not exist yet. See [Status](#status).
+
+---
+
+## Relation to the other UX403 repositories
+
+- Exercises 05 to 13: `fiorielements-sadl`. Exercise 14: `ux403-ex14-object-page-chart`. Exercise 15: `ux403-ex15-overview-page`. Exercise 16: `ux403-ex16-ContentArea`.
+- Exercise 17: `ux403-ex17-FilterArea` (visual filter). **This repository starts from its final state.**
+- From Exercise 14 on, **each exercise has its own repository**, with its own ABAP package and its own app.
+
+This repository is **independent**: no shared Git history, no submodule, no shared ABAP package. Useful conventions were **copied** (see [Conventions carried over](#conventions-carried-over)).
+
+---
+
+## System landscape
+
+```text
+ Office network                                      Other computers
+ ┌──────────────────────────────────────┐   ┌──────────────────────────────┐
+ │ ADT: CDS view, metadata extension    │   │ VS Code + Claude Code        │
+ │ /IWFND/MAINT_SERVICE                 │   │ fiorielements-FE/            │
+ │ VS Code: Fiori generator, live       │   │ mock data only               │
+ │ preview, deploy ── company sandbox   │   │                              │
+ │ abapGit (in the sandbox) ─┐          │   │                              │
+ └───────────────────────────┼──────────┘   └──────────────┬───────────────┘
+                             ▼                             │ git push/pull
+                ┌──────────────────── GitHub ──────────────▼──┐
+                │  src/ (abapGit)          fiorielements-FE/  │
+                └─────────────────────────────────────────────┘
+```
+
+- **The company sandbox is the source of truth for `src/`.** Objects are created in ADT and serialized by abapGit. Never edit `src/` by hand.
+- **Git is the source of truth for everything else** (`README.md`, `.abapgit.xml`, `fiorielements-FE/`).
+- A computer **in the office network** reaches the sandbox directly: the app is generated, previewed live and deployed there. Other computers run the app with **mock data** only.
+- IDES is not used for this exercise.
+
+---
+
+## Names
+
+`##` from the course is replaced by `00`. The suffix `ALPK` (ALP + KPI) keeps the objects apart from Ex16 (`ALP`) and Ex17 (`ALPF`).
+
+| Item | Name | Note |
+|---|---|---|
+| ABAP package | `ZCODE_GIT_UX403_EX18_ALPK` | linked to this repository with abapGit |
+| CDS view (query) | `ZCDS_UX403_ALPK_00` | SQL view `ZCDSUX403ALPK00`, `@Analytics.query: true`, `@OData.publish: true` |
+| Metadata extension | `ZCDS_UX403_ALPK_00_UI` | all `@UI.*` annotations |
+| OData service | `ZCDS_UX403_ALPK_00_CDS` | generated on activation |
+| Main entity | `ZCDS_UX403_ALPK_00` | entity type `ZCDS_UX403_ALPK_00Type` (generated) |
+| Fiori Elements app | folder `fiorielements-FE/`, app ID `ztrainalpk.saleskpi` (**proposal**) | confirm before generation, fixed afterwards |
+| Deployment | BSP `ZUX403_ALPK`, package `$ZCODE_UX403_UI` | local package, never the abapGit package |
+
+---
+
+## Before Scaffolding
+
+### In the company sandbox (office network)
+
+- [ ] **Ex17 works**, or at least Ex16 (the cube and the query pattern are then known to work).
+- [ ] **Names are free.** No `ZCDS_UX403_ALPK_00`, SQL view `ZCDSUX403ALPK00` or package `ZCODE_GIT_UX403_EX18_ALPK` exists yet.
+- [ ] **Gateway system alias** for the service registration (same as for Ex16).
+- [ ] **SAPUI5 version** of the sandbox (1.136 for Ex15; check whether it is unchanged).
+- [ ] **Local package `$ZCODE_UX403_UI`** exists.
+
+### On the working computer
+
+- [ ] Repository cloned, local Claude Code files in place, claude-git-guard installed.
+- [ ] Node.js 22.13 or newer; Fiori MCP and UI5 MCP servers registered for this folder (local scope is per folder).
+
+---
+
+## Pieces Needed
+
+| Layer | Piece | Where |
+|---|---|---|
+| Backend | Query CDS view on the cube (Ex16/Ex17 state, new names) | sandbox → `src/` |
+| Backend | Metadata extension: Ex17 annotations + KPI variants `KPISalesByCustomer`, chart `ChartKPISalesByCustomer`, data point on `GrossAmount` | sandbox → `src/` |
+| Backend | OData service `ZCDS_UX403_ALPK_00_CDS`, registered as **local object** | sandbox only (not in Git) |
+| Front end | Fiori Elements V2 ALP with the Ex17 visual filter | `fiorielements-FE/` |
+| Front end | Model `kpi` and `keyPerformanceIndicators` in `manifest.json` | `fiorielements-FE/webapp/manifest.json` |
+
+---
+
+## Training Deviation
+
+| Official exercise | This repository |
+|---|---|
+| Extends `ZCDS_UX403_ALP_##` and the project `alp.student##` | Independent copy: new view, service, package and app with the Ex17 final state, then the Ex18 changes |
+| Course system, SAP Cloud Platform (now SAP BTP) trial and SAP Business Application Studio | Company sandbox; SAP Fiori tools in VS Code, connected directly (no destination) |
+| UI annotations directly in the CDS view | `@UI.*` (including `@UI.dataPoint`) in a metadata extension. `@Analytics*`, `@EndUserText` and `@OData.publish` stay in the view. |
+| Visual filter value lists from Ex17 in `annotation.xml` | Same (rebuilt for the new names) |
+| Module name `alp.student##` | App ID `ztrainalpk.saleskpi` (proposal) |
+
+---
+
+# Implementation Steps
+
+## 1. Prepare the sandbox
+
+1. Complete the checklist [Before Scaffolding](#before-scaffolding).
+2. Create the package `ZCODE_GIT_UX403_EX18_ALPK`, of the same type as `ZCODE_GIT_UX403_EX16_ALP`. Use a neutral description.
+3. In abapGit: **New Online** → URL of this repository, branch `main`, package `ZCODE_GIT_UX403_EX18_ALPK`.
+
+## 2. CDS view `ZCDS_UX403_ALPK_00`
+
+Same as the Ex16/Ex17 view; only names and label differ. Take over any fix made there (for example currency semantics) before activating.
+
+```abap
+@AbapCatalog.sqlViewName: 'ZCDSUX403ALPK00'
+@AbapCatalog.compiler.compareFilter: true
+@AccessControl.authorizationCheck: #CHECK
+@EndUserText.label: 'UX403 ALP Title Area'
+@Analytics.query: true
+@Metadata.allowExtensions: true
+@OData.publish: true
+
+define view ZCDS_UX403_ALPK_00
+  as select from SEPM_P_SalesOrderItemCube( P_DisplayCurrency: 'USD' )
+{
+      @EndUserText.label: 'Sales Order'
+  key SalesOrder,
+      @EndUserText.label: 'Sales Order Item'
+  key SalesOrderItem,
+      @EndUserText.label: 'Product'
+      Product,
+      @EndUserText.label: 'Product Category'
+      ProductCategory,
+      @EndUserText.label: 'Product Type'
+      ProductType,
+      @EndUserText.label: 'Customer'
+      @AnalyticsDetails.query.display: #TEXT_KEY
+      Customer,
+      @EndUserText.label: 'Gross Amount'
+      GrossAmountInDisplayCurrency as GrossAmount,
+      DisplayCurrency              as Currency
+}
+```
+
+Activate (Ctrl+F3). Activation generates the service `ZCDS_UX403_ALPK_00_CDS`.
+
+## 3. Metadata extension `ZCDS_UX403_ALPK_00_UI`
+
+Ex16 and Ex17 annotations plus the Ex18 additions (marked `// Ex18`).
+
+```abap
+@Metadata.layer: #CORE
+@UI.selectionPresentationVariant: [ { qualifier:                    'Default',
+                                      presentationVariantQualifier: 'Default',
+                                      selectionVariantQualifier:    'Default' },
+                                    // Ex18: KPI
+                                    { qualifier:                    'KPISalesByCustomer',
+                                      presentationVariantQualifier: 'KPISalesByCustomer',
+                                      selectionVariantQualifier:    'KPISalesByCustomer' } ]
+@UI.presentationVariant: [ { qualifier:      'Default',
+                             visualizations: [ { type: #AS_CHART, qualifier: 'ChartDefault' } ] },
+                           { qualifier:      'VisualFilter',
+                             text:           'Filter: Sales by Product Category',
+                             visualizations: [ { type: #AS_CHART, qualifier: 'ChartVFSalesByCategory' } ] },
+                           // Ex18: KPI chart and data point
+                           { qualifier:      'KPISalesByCustomer',
+                             text:           'KPI: Sales by Customer',
+                             visualizations: [ { type: #AS_CHART,     qualifier: 'ChartKPISalesByCustomer' },
+                                               { type: #AS_DATAPOINT, qualifier: 'GrossAmount' } ] } ]
+@UI.chart: [ { qualifier:           'ChartDefault',
+               title:               'Sales by Customer',
+               chartType:           #COLUMN,
+               dimensions:          [ 'Customer', 'ProductCategory' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'Customer',        role: #CATEGORY },
+                                      { dimension: 'ProductCategory', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1, asDataPoint: false } ] },
+             { qualifier:           'ChartVFSalesByCategory',
+               title:               'Sales by Product Category',
+               chartType:           #BAR,
+               dimensions:          [ 'ProductCategory' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'ProductCategory', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1, asDataPoint: false } ] },
+             // Ex18: KPI card chart
+             { qualifier:           'ChartKPISalesByCustomer',
+               title:               'Sales by Customer',
+               chartType:           #COLUMN,
+               dimensions:          [ 'Customer' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'Customer', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1 } ] } ]
+@UI.selectionVariant: [ { qualifier: 'Default', text: 'Default' },
+                        // Ex18: KPI
+                        { qualifier: 'KPISalesByCustomer', text: 'KPI Sales by Customer' } ]
+annotate view ZCDS_UX403_ALPK_00 with
+{
+  @UI.lineItem: [ { position: 10 } ]
+  SalesOrder;
+
+  @UI.lineItem: [ { position: 20 } ]
+  SalesOrderItem;
+
+  @UI.lineItem: [ { position: 30 } ]
+  Product;
+
+  @UI.lineItem:       [ { position: 40 } ]
+  @UI.selectionField: [ { position: 10 } ]
+  ProductCategory;
+
+  @UI.lineItem: [ { position: 50 } ]
+  Customer;
+
+  @UI.lineItem:        [ { position: 60 } ]
+  @UI.dataPoint.title: 'Sales by Customers'   // Ex18: data point of the KPI
+  GrossAmount;
+
+  @UI.hidden: true
+  Currency;
+}
+```
+
+| Course | Annotation | Used by |
+|---|---|---|
+| Ex16, Ex17 | content area, visual filter | unchanged |
+| Task 1.3 | `@UI.selectionPresentationVariant` `KPISalesByCustomer` | KPI entry point (`qualifier` in `manifest.json`) |
+| Task 1.4 | `@UI.presentationVariant` `KPISalesByCustomer`: chart + data point | KPI tag value and KPI card |
+| Task 1.5 | `@UI.chart` `ChartKPISalesByCustomer`, column chart | KPI card chart |
+| Task 1.6 | `@UI.selectionVariant` `KPISalesByCustomer` | KPI selection (empty) |
+| Task 1.7 | `@UI.dataPoint.title` on `GrossAmount` | KPI title *Sales by Customers*, tag *SBC* |
+
+Activate.
+
+## 4. Register the OData service as a local object
+
+1. `/IWFND/MAINT_SERVICE` → **Add Service** → system alias from the checklist → search `ZCDS_UX403_ALPK_00_CDS`.
+2. In the package assignment, choose **Local Object** (`$TMP`).
+
+## 5. Verify the service
+
+- `$metadata` of `/sap/opu/odata/sap/ZCDS_UX403_ALPK_00_CDS/` contains the entity set `ZCDS_UX403_ALPK_00` with aggregation metadata.
+- `ZCDS_UX403_ALPK_00_CDS_VAN` additionally contains `UI.SelectionPresentationVariant#KPISalesByCustomer`, `UI.PresentationVariant#KPISalesByCustomer`, `UI.Chart#ChartKPISalesByCustomer`, `UI.SelectionVariant#KPISalesByCustomer` and `UI.DataPoint#GrossAmount` with title *Sales by Customers*.
+- If the old state is returned, clear the caches (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`).
+
+## 6. Push the backend with abapGit
+
+Commit e.g. `Ex18: ALP title area view and metadata extension`, push to `main`. Expected: package, one DDLS, one DDLX, `IWSV`, `IWMO`, `IWVB`, maybe one `SUSH` (check its content). **Not expected:** `SICF`, `IWSG`.
+
+## 7. Generate the Fiori Elements app (office network)
+
+Same generator values as Ex16/Ex17, with the new names:
+
+| Generator step | Value |
+|---|---|
+| Template | Analytical List Page (OData V2) |
+| Service / main entity | `ZCDS_UX403_ALPK_00_CDS` / `ZCDS_UX403_ALPK_00` |
+| Qualifier | `Default` |
+| Table type / multi select / auto hide / smart variant management | Analytical / No / Yes / No |
+| Module / namespace | `saleskpi` / `ztrainalpk` (confirm first) |
+| Title / description | `UX403 ALP Title Area` / `UX403 ALP Title Area.` |
+| SAPUI5 version | as the sandbox |
+| Deployment / FLP config | not added |
+
+Clean-up as in Ex16: folder `fiorielements-FE/`, placeholders for host and client in `ui5*.yaml`, relative URLs in `.appGenInfo.json` and the app `README.md`, `.nvmrc` (`22`), `run_manifest_validation`, `run_ui5_linter`.
+
+## 8. Visual filter from Ex17
+
+Rebuild the two `Common.ValueList` annotations of Ex17 (steps 8 and 9 there) for `ZCDS_UX403_ALPK_00Type/ProductCategory` with collection path `ZCDS_UX403_ALPK_00`.
+
+**Test:** content area and visual filter work as in Ex17; no KPI yet.
+
+## 9. KPI model and `keyPerformanceIndicators` in `manifest.json`
+
+First check whether the Fiori MCP server offers a KPI function. Otherwise edit `manifest.json` by hand.
+
+1. In `sap.ui5` → `models`, copy the default model `""` and name the copy `kpi`. Course figure:
+
+   ```json
+   "kpi": {
+       "dataSource": "mainService",
+       "preload": true,
+       "settings": {
+           "defaultBindingMode": "TwoWay",
+           "defaultCountMode": "Inline",
+           "refreshAfterChange": false,
+           "metadataUrlParams": {
+               "sap-value-list": "none"
+           }
+       }
+   }
+   ```
+
+   Take the settings from the generated default model, not from the figure, if they differ.
+
+2. In the settings of the page `AnalyticalListPage|ZCDS_UX403_ALPK_00` add:
+
+   ```json
+   "keyPerformanceIndicators": {
+       "SalesByCustomer": {
+           "model": "kpi",
+           "entitySet": "ZCDS_UX403_ALPK_00",
+           "qualifier": "KPISalesByCustomer"
+       }
+   }
+   ```
+
+Run `run_manifest_validation` and `run_ui5_linter`.
+
+## 10. Test the app
+
+1. The title area shows the KPI tag *SBC* with the total gross amount (course: *203.3K USD*).
+2. Select the tag: the KPI card *Sales by Customers* opens with the total and the column chart *Sales by Customer | USD*.
+3. Visual filter and content area still work as in Ex17.
+
+## 11. Deploy to the company sandbox
+
+| Item | Value |
+|---|---|
+| BSP application | `ZUX403_ALPK` → `/sap/bc/ui5_ui5/sap/zux403_alpk/` |
+| Package | `$ZCODE_UX403_UI` (local, **not** the abapGit package); no transport |
+| Config | `ui5-deploy.yaml` (tracked, placeholders); real host and client in the untracked `ui5-deploy.personal.yaml` |
+
+1. Create `ui5-deploy.personal.yaml`. The backend URL is the `url:` under `backend:` in `ui5.personal.yaml`, **not** the first `url:` (`https://ui5.sap.com`).
+2. In `fiorielements-FE/`: `npm run deploy-test`, check the summary **including the target host**, then `npm run deploy`.
+3. Test `/sap/bc/ui5_ui5/sap/zux403_alpk/index.html` in the sandbox.
+
+## Continue on another computer
+
+- **Git** has everything except personal values: clone or `git pull`, then `npm ci` in `fiorielements-FE/` (Node ≥ 22.13, see `.nvmrc`).
+- **Recreate the untracked files:** `ui5.personal.yaml` and `ui5-deploy.personal.yaml`.
+- **Mock preview** works everywhere: `npm run start-mock`. Live preview and deploy need the office network.
+
+---
+
+## Conventions Carried Over
+
+| From Ex16/Ex17 | Here |
+|---|---|
+| SAP system is the source of truth for `src/`; never edit it by hand | same |
+| `.abapgit.xml`: starting folder `/src/`, folder logic `PREFIX`, language `E` | copied, name changed |
+| `*.pdf`, OS files, `*.personal.yaml`, `.vscode/` ignored | same `.gitignore` |
+| Front end in `fiorielements-FE/`; placeholders in `ui5*.yaml`, real values in `*.personal.yaml` | same |
+| `@UI.*` in metadata extensions, data and analytics annotations in the view; visual filter value lists local | same |
+| Service registration as local object; deployment into `$ZCODE_UX403_UI` | same, BSP `ZUX403_ALPK` |
+| README as status record; commit messages prefixed, e.g. `Ex18: …` | same |
+| No system IDs, clients, user or host names in Git; Claude Code files local only | same |
+
+One exercise per repository, so `main` is enough.
+
+---
+
+## Open Assumptions
+
+- **Ex16/Ex17 findings.** All open assumptions of Ex16 and Ex17 apply here too. Take over whatever they resolved.
+- **`@UI.dataPoint` in the metadata extension.** Expected to be allowed; if ADT rejects it, move it into the view.
+- **Data point qualifier.** The presentation variant references the data point with qualifier `GrossAmount`. `@UI.dataPoint` on the field without an explicit qualifier is expected to produce `UI.DataPoint#GrossAmount` (qualifier = field name). Check in the annotation document; if not, add `qualifier: 'GrossAmount'`.
+- **KPI model settings.** The course figure shows `defaultBindingMode: TwoWay` and `refreshAfterChange: false`; the generated default model may differ. Copy the generated one.
+- **Mock mode.** Without aggregation the KPI value in mock mode is not the real total. Live preview is the reference.
+
+---
+
+## Course Errata
+
+- None found so far. Task 2.1 still says *SAP Cloud Platform trial*; the current name is SAP BTP trial.
+- Note: the KPI tag shows *SBC*, the initials of the data point title *Sales by Customers*; the course does not say where the abbreviation comes from.
+
+---
+
+## Status
+
+**Starter setup (15.12.2026)**
+
+- ✅ repository created; conventions, `.abapgit.xml` and `.gitignore` copied from Ex16
+- ✅ Claude Code files protected by local Git hooks
+- ✅ backend source prepared (steps 2–3) and manifest changes prepared (step 9)
+- [ ] names and app ID confirmed
+- [ ] checklist *Before Scaffolding* completed
+- [ ] backend objects created and activated (company sandbox)
+- [ ] service registered as local object and verified
+- [ ] backend pushed with abapGit
+- [ ] Fiori Elements app generated, cleaned and validated; visual filter rebuilt
+- [ ] KPI added and tested live
+- [ ] deployed and tested in the sandbox
+
+---
+
+## Lessons Learned
+
+*To be filled in during the exercise.* Carried over from Ex15:
+
+- **npm scripts** run only inside `fiorielements-FE/`; the repository root has no `package.json`.
+- **Stale `sap-iapp-state` links** cause *"Could not parse navigation variant from URL"*; open the app without the state parameter.
+- **Deploy target:** the backend is the `url:` under `backend:`; check the target host in the `deploy-test` summary.
+
+---
+
+## Source
+
+Exercise content based on *UX403, Unit 7, Solution 18: Create the Title Area of an Analytical List Page*. The course material is not part of this repository.
