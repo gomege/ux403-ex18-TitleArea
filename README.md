@@ -6,7 +6,7 @@ The **title area** of an Analytical List Page (ALP) gets a **KPI tag** *SBC* (*S
 
 In the course, this exercise extends the view `ZCDS_UX403_ALP_##` and the app from Ex16/Ex17. Here it is built as an **independent copy**: the Ex17 final state under new names, plus the Ex18 changes. Ex16 and Ex17 stay unchanged.
 
-**State of this repository: starter setup (15.12.2026).** The repository structure, conventions and backend source are prepared. The backend objects and the Fiori Elements app do not exist yet. See [Status](#status).
+**State of this repository: ready for the backend (17.12.2026).** Names, app ID and the checklist *Before Scaffolding* are confirmed; the package exists and is linked with abapGit. The view, the metadata extension and the Fiori Elements app do not exist yet. See [Status](#status).
 
 ---
 
@@ -55,7 +55,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 | Metadata extension | `ZCDS_UX403_ALPK_00_UI` | all `@UI.*` annotations |
 | OData service | `ZCDS_UX403_ALPK_00_CDS` | generated on activation |
 | Main entity | `ZCDS_UX403_ALPK_00` | entity type `ZCDS_UX403_ALPK_00Type` (generated) |
-| Fiori Elements app | folder `fiorielements-FE/`, app ID `ztrainalpk.saleskpi` (**proposal**) | confirm before generation, fixed afterwards |
+| Fiori Elements app | folder `fiorielements-FE/`, app ID `ztrainalpk.saleskpi` | confirmed 17.12.2026; fixed after generation |
 | Deployment | BSP `ZUX403_ALPK`, package `$ZCODE_UX403_UI` | local package, never the abapGit package |
 
 ---
@@ -64,16 +64,16 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 
 ### In the company sandbox (office network)
 
-- [ ] **Ex17 works**, or at least Ex16 (the cube and the query pattern are then known to work).
-- [ ] **Names are free.** No `ZCDS_UX403_ALPK_00`, SQL view `ZCDSUX403ALPK00` or package `ZCODE_GIT_UX403_EX18_ALPK` exists yet.
-- [ ] **Gateway system alias** for the service registration (same as for Ex16).
-- [ ] **SAPUI5 version** of the sandbox (1.136 for Ex15; check whether it is unchanged).
-- [ ] **Local package `$ZCODE_UX403_UI`** exists.
+- [x] **Ex17 works**, or at least Ex16 (the cube and the query pattern are then known to work).
+- [x] **Names are free.** No `ZCDS_UX403_ALPK_00`, SQL view `ZCDSUX403ALPK00` or package `ZCODE_GIT_UX403_EX18_ALPK` existed (the package was then created in step 1).
+- [x] **Gateway system alias** for the service registration (same as for Ex16/Ex17).
+- [x] **SAPUI5 version** of the sandbox: 1.136 (Ex17 generated with `minUI5Version` 1.136.23).
+- [x] **Local package `$ZCODE_UX403_UI`** exists (Ex17 deployed into it).
 
 ### On the working computer
 
-- [ ] Repository cloned, local Claude Code files in place, claude-git-guard installed.
-- [ ] Node.js 22.13 or newer; Fiori MCP and UI5 MCP servers registered for this folder (local scope is per folder).
+- [x] Repository cloned, local Claude Code files in place, claude-git-guard installed.
+- [x] Node.js 22.13 or newer (22.17.0); Fiori MCP and UI5 MCP servers registered for this folder (local scope is per folder).
 
 ---
 
@@ -97,7 +97,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 | Course system, SAP Cloud Platform (now SAP BTP) trial and SAP Business Application Studio | Company sandbox; SAP Fiori tools in VS Code, connected directly (no destination) |
 | UI annotations directly in the CDS view | `@UI.*` (including `@UI.dataPoint`) in a metadata extension. `@Analytics*`, `@EndUserText` and `@OData.publish` stay in the view. |
 | Visual filter value lists from Ex17 in `annotation.xml` | Same (rebuilt for the new names) |
-| Module name `alp.student##` | App ID `ztrainalpk.saleskpi` (proposal) |
+| Module name `alp.student##` | App ID `ztrainalpk.saleskpi` |
 
 ---
 
@@ -236,7 +236,7 @@ Activate.
 ## 4. Register the OData service as a local object
 
 1. `/IWFND/MAINT_SERVICE` → **Add Service** → system alias from the checklist → search `ZCDS_UX403_ALPK_00_CDS`.
-2. In the package assignment, choose **Local Object** (`$TMP`).
+2. In the package assignment, choose **Local Object** (`$TMP`). Decided 17.12.2026: `$TMP`, the repository stays **public** (as Ex17, unlike Ex16).
 
 ## 5. Verify the service
 
@@ -258,22 +258,29 @@ Same generator values as Ex16/Ex17, with the new names:
 | Service / main entity | `ZCDS_UX403_ALPK_00_CDS` / `ZCDS_UX403_ALPK_00` |
 | Qualifier | `Default` |
 | Table type / multi select / auto hide / smart variant management | Analytical / No / Yes / No |
-| Module / namespace | `saleskpi` / `ztrainalpk` (confirm first) |
+| Module / namespace | `saleskpi` / `ztrainalpk` (confirmed) |
 | Title / description | `UX403 ALP Title Area` / `UX403 ALP Title Area.` |
 | SAPUI5 version | as the sandbox |
 | Deployment / FLP config | not added |
 
-Clean-up as in Ex16: folder `fiorielements-FE/`, placeholders for host and client in `ui5*.yaml`, relative URLs in `.appGenInfo.json` and the app `README.md`, `.nvmrc` (`22`), `run_manifest_validation`, `run_ui5_linter`.
+**Check the floorplan right after generation** (Ex17: generator 1.20.4 produced a List Report instead of an ALP):
+
+- `sap.app.sourceTemplate.id` in `manifest.json` must end in `:alp` (`@sap/generator-fiori:alp`), not `:lrop`.
+- Compare the page block in `sap.ui.generic.app` with the Ex17 `manifest.json`: `sap.suite.ui.generic.template.AnalyticalListPage`, `tableType` `AnalyticalTable`, qualifier `Default`, auto hide, no smart variant management, single select. If it is a List Report, set the block as in Ex17 instead of regenerating, and adjust the template name in `.appGenInfo.json` and the app `README.md`.
+
+Clean-up as in Ex16/Ex17: folder `fiorielements-FE/`, placeholders for host and client in `ui5*.yaml`, relative URLs in `.appGenInfo.json` and the app `README.md`, `.nvmrc` (`22`), `*.personal.yaml` in the app `.gitignore`, npm scripts `start-personal`, `deploy`, `deploy-test`, `undeploy` with `ui5-deploy.personal.yaml` (copy from Ex17), `run_manifest_validation`, `run_ui5_linter`.
 
 ## 8. Visual filter from Ex17
 
 Rebuild the two `Common.ValueList` annotations of Ex17 (steps 8 and 9 there) for `ZCDS_UX403_ALPK_00Type/ProductCategory` with collection path `ZCDS_UX403_ALPK_00`.
 
-**Test:** content area and visual filter work as in Ex17; no KPI yet.
+Expect a **hand edit**: in Ex17 `fiori-mcp` `list_functionality` offered nothing for `Common.ValueList` on this OData V2 ALP. Check it again briefly; otherwise copy the block from the Ex17 `webapp/annotations/annotation.xml`, change the names, keep the generated namespace alias, check it against `search_docs` and run `run_manifest_validation` and `run_ui5_linter`.
+
+**Test:** content area and visual filter work as in Ex17; no KPI yet. With `start-mock` or `start-personal` running, annotation changes show up after a browser reload (no restart).
 
 ## 9. KPI model and `keyPerformanceIndicators` in `manifest.json`
 
-First check whether the Fiori MCP server offers a KPI function. Otherwise edit `manifest.json` by hand.
+First check whether the Fiori MCP server offers a KPI function (`list_functionality` → `get_functionality_details`). In Ex17 it offered only general manifest settings and V4 building blocks, so expect **hand edits** in `manifest.json`: check the settings against `search_docs` (ALP KPI tags), then validate.
 
 1. In `sap.ui5` → `models`, copy the default model `""` and name the copy `kpi`. Course figure:
 
@@ -310,6 +317,8 @@ Run `run_manifest_validation` and `run_ui5_linter`.
 
 ## 10. Test the app
 
+Live preview (`start-personal`) is the reference; mock data does not aggregate. `manifest.json` changes show up after a browser reload while the server runs.
+
 1. The title area shows the KPI tag *SBC* with the total gross amount (course: *203.3K USD*).
 2. Select the tag: the KPI card *Sales by Customers* opens with the total and the column chart *Sales by Customer | USD*.
 3. Visual filter and content area still work as in Ex17.
@@ -320,11 +329,19 @@ Run `run_manifest_validation` and `run_ui5_linter`.
 |---|---|
 | BSP application | `ZUX403_ALPK` → `/sap/bc/ui5_ui5/sap/zux403_alpk/` |
 | Package | `$ZCODE_UX403_UI` (local, **not** the abapGit package); no transport |
-| Config | `ui5-deploy.yaml` (tracked, placeholders); real host and client in the untracked `ui5-deploy.personal.yaml` |
+| Config | `ui5-deploy.yaml` (tracked, placeholders); real host and client in the untracked `ui5-deploy.personal.yaml` (as in Ex17) |
 
-1. Create `ui5-deploy.personal.yaml`. The backend URL is the `url:` under `backend:` in `ui5.personal.yaml`, **not** the first `url:` (`https://ui5.sap.com`).
-2. In `fiorielements-FE/`: `npm run deploy-test`, check the summary **including the target host**, then `npm run deploy`.
-3. Test `/sap/bc/ui5_ui5/sap/zux403_alpk/index.html` in the sandbox.
+1. Create `ui5-deploy.personal.yaml` from `ui5-deploy.yaml`, with the real values. The backend URL is the `url:` under `backend:` in `ui5.personal.yaml`, **not** the first `url:` (`https://ui5.sap.com`).
+2. **Dry run first.** In your own terminal: `npm.cmd run deploy-test`, check the summary **including the target host**, then `npm.cmd run deploy`.
+3. From a non-interactive shell (Claude Code), `fiori deploy` waits for a confirmation it cannot get. Build, then deploy with `--yes`:
+
+   ```sh
+   npm run build
+   npx fiori deploy --config ui5-deploy.personal.yaml --testMode true --yes   # dry run, check the target host
+   npx fiori deploy --config ui5-deploy.personal.yaml --yes                   # real deploy
+   ```
+
+4. Test `/sap/bc/ui5_ui5/sap/zux403_alpk/index.html` in the sandbox.
 
 ## Continue on another computer
 
@@ -375,8 +392,10 @@ One exercise per repository, so `main` is enough.
 - ✅ repository created; conventions, `.abapgit.xml` and `.gitignore` copied from Ex16
 - ✅ Claude Code files protected by local Git hooks
 - ✅ backend source prepared (steps 2–3) and manifest changes prepared (step 9)
-- [ ] names and app ID confirmed
-- [ ] checklist *Before Scaffolding* completed
+- ✅ lessons from Ex16 and Ex17 carried over (17.12.2026)
+- ✅ names and app ID confirmed (17.12.2026)
+- ✅ checklist *Before Scaffolding* completed (17.12.2026)
+- ✅ package created and linked with abapGit (initial push 17.12.2026)
 - [ ] backend objects created and activated (company sandbox)
 - [ ] service registered as local object and verified
 - [ ] backend pushed with abapGit
@@ -388,7 +407,7 @@ One exercise per repository, so `main` is enough.
 
 ## Lessons Learned
 
-*To be filled in during the exercise.* Carried over from Ex15 and Ex16:
+*To be filled in during the exercise.* Carried over from Ex15, Ex16 and Ex17:
 
 - **npm scripts** run only inside `fiorielements-FE/`; the repository root has no `package.json`.
 - **Stale `sap-iapp-state` links** cause *"Could not parse navigation variant from URL"*; open the app without the state parameter.
@@ -398,6 +417,10 @@ One exercise per repository, so `main` is enough.
 - **`ui5lint` asks for manifest version 2** (`no-outdated-manifest-version`): accepted in Ex15 and Ex16 for OData V2 Fiori Elements apps; no `ui5lint --fix`.
 - **abapGit staging (Ex16):** if the service registration lands in the abapGit package, `SICF`, `IWSG` and a second `SUSH` are pushed, and the `SICF` file name contains system ID and client. Check the staging list before the first push and decide: `$TMP` (repository stays public) or keep it in the transport (repository private, as Ex16).
 - **Empty ALP filter area (Ex16):** without `@UI.selectionField` or a visual filter the filter bar only shows *Adapt Filters* / *Go*.
+- **Wrong floorplan from the generator (Ex17):** generator 1.20.4 produced a *List Report Page V2* (`sap.suite.ui.generic.template.ListReport`, `ResponsiveTable`, `@sap/generator-fiori:lrop`) instead of an ALP. Check that `sourceTemplate.id` ends in `:alp` right after generation and compare the page block with the Ex17 `manifest.json` (step 7).
+- **No MCP function for value lists or KPIs (Ex17):** for this OData V2 ALP, `fiori-mcp` `list_functionality` offers only manifest settings and V4 building blocks: nothing for `Common.ValueList` and no `keyPerformanceIndicators` setting. Expect hand edits in `annotation.xml` and `manifest.json`, checked against `search_docs` and validated with `run_manifest_validation` and `run_ui5_linter` (steps 8 and 9).
+- **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up in the browser without a restart.
+- **Deploy (Ex17):** dry run first and check the target host. `fiori deploy` waits for a confirmation that a non-interactive shell cannot give: `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (build first; the npm scripts do that). `ui5-deploy.yaml` holds placeholders, `ui5-deploy.personal.yaml` the real values and is ignored (step 11).
 
 ---
 
