@@ -409,7 +409,7 @@ One exercise per repository, so `main` is enough.
 
 ## Status
 
-**Starter setup (15.12.2026)**
+**Exercise finished (17.12.2026)**
 
 - ✅ repository created; conventions, `.abapgit.xml` and `.gitignore` copied from Ex16
 - ✅ Claude Code files protected by local Git hooks
@@ -420,9 +420,9 @@ One exercise per repository, so `main` is enough.
 - ✅ package created and linked with abapGit (initial push 17.12.2026)
 - ✅ view and metadata extension written to `src/` from Ex17 for an abapGit pull (17.12.2026)
 - ✅ abapGit pull; view reactivated in ADT, service generated and registered in `$TMP`; service objects pushed (17.12.2026)
-- [ ] backend objects created and activated (company sandbox)
+- ✅ backend objects created and activated (company sandbox; by the abapGit pull and reactivation above, 17.12.2026)
 - ✅ service registered as local object and verified (17.12.2026)
-- [ ] backend pushed with abapGit
+- ✅ backend pushed with abapGit (service objects, 17.12.2026)
 - ✅ Fiori Elements app generated, cleaned and validated (17.12.2026)
 - ✅ visual filter rebuilt and KPI added, validated (17.12.2026)
 - ✅ visual filter and KPI tag tested live (17.12.2026)
@@ -452,6 +452,15 @@ One exercise per repository, so `main` is enough.
 - **Generator via `fiori-mcp` (Ex18, 17.12.2026):** `generate_fiori_app_odata` has no fields for qualifier, table settings, auto hide or smart variant management, and it writes a real FLP sandbox under `webapp/test/` plus real host and client into the tracked files. Align with the predecessor app right after generation (step 7). It also downloads the `_VAN` annotation document, which `download_odata_service_metadata` does not.
 - **Data point qualifier:** `@UI.dataPoint` on `GrossAmount` without an explicit qualifier produced `UI.DataPoint#GrossAmount` (open assumption resolved).
 - **Deploy (Ex17):** dry run first and check the target host. `fiori deploy` waits for a confirmation that a non-interactive shell cannot give: `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (build first; the npm scripts do that). `ui5-deploy.yaml` holds placeholders, `ui5-deploy.personal.yaml` the real values and is ignored (step 11).
+
+**Added from Ex20 (`ux403-ex20-ExtendOverviewPage`, Overview Page, 17.12.2026).** Not needed for this ALP; kept here for the next exercises. Details in the Ex20 README, steps 7, 10 and 11.
+
+- **OVP without global filter entity set:** `generate_fiori_app_odata` with `FE_OVP` writes `sap.ovp.globalFilterModel` but no `globalFilterEntitySet`; without it the SmartFilterBar has no entity. Add the main entity set after generation (not a value-help entity, Ex15).
+- **MCP functions for OVP:** `list_functionality` offers only the global `sap.ovp` settings; no functions for cards or custom filters. Cards, custom filter and custom card are hand edits checked against `search_docs`.
+- **OVP custom filter in live mode:** the SmartFilterBar fires `filterChange` and the live search only for its own fields. A custom control in `SmartFilterBarControlConfigurationExtension` needs a `change` handler that calls `fireFilterChange()` and `search()` on the filter bar; otherwise `getCustomFilters` is not applied and the cards ignore it (no *Go* button with `enableLiveFilter`).
+- **OVP custom card and filters:** the overview page adds global and custom filters only to card reads with `custom: {_requestFrom: 'ovp_internal'}` (as the standard cards do); `setRelevantFilters` receives only the SmartFilterBar filters, not `getCustomFilters`. The parameter is OVP-internal: check it after UI5 upgrades.
+- **Texts in OVP cards:** inside a card view the app texts are model `@i18n`, not `i18n` (`{@i18n>card01_title}`).
+- **Reading the UI5 sources:** where course, documentation and behaviour disagree, the `-dbg.js` sources of the exact version on the public UI5 CDN (e.g. `https://ui5.sap.com/1.136.23/resources/…`) settle it.
 
 ---
 
