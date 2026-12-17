@@ -245,7 +245,7 @@ Activate.
 - `$metadata` of `/sap/opu/odata/sap/ZCDS_UX403_ALPK_00_CDS/` contains the entity set `ZCDS_UX403_ALPK_00` with aggregation metadata.
 - `ZCDS_UX403_ALPK_00_CDS_VAN` additionally contains `UI.SelectionPresentationVariant#KPISalesByCustomer`, `UI.PresentationVariant#KPISalesByCustomer`, `UI.Chart#ChartKPISalesByCustomer`, `UI.SelectionVariant#KPISalesByCustomer` and `UI.DataPoint#GrossAmount` with title *Sales by Customers*.
 - If the old state is returned, clear the caches (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`).
-- **Result 17.12.2026:** `$metadata` checked with `fiori-mcp` `download_odata_service_metadata`: entity set `ZCDS_UX403_ALPK_00` with `sap:semantics="aggregate"`, 7 dimensions, 1 measure (`GrossAmount`). The tool downloads only `$metadata`, not the `_VAN` annotation document; the KPI annotations are checked in the annotation file the generator downloads in step 7 (`webapp/localService/`).
+- **Result 17.12.2026:** `$metadata` checked with `fiori-mcp` `download_odata_service_metadata`: entity set `ZCDS_UX403_ALPK_00` with `sap:semantics="aggregate"`, 7 dimensions, 1 measure (`GrossAmount`). The tool downloads only `$metadata`, not the `_VAN` annotation document; the KPI annotations are checked in the annotation file the generator downloads in step 7 (`webapp/localService/`). Checked after step 7: `ZCDS_UX403_ALPK_00_CDS_VAN.xml` contains all five KPI annotations, `UI.DataPoint#GrossAmount` with title *Sales by Customers*.
 
 ## 6. Push the backend with abapGit
 
@@ -270,6 +270,8 @@ Same generator values as Ex16/Ex17, with the new names:
 
 - `sap.app.sourceTemplate.id` in `manifest.json` must end in `:alp` (`@sap/generator-fiori:alp`), not `:lrop`.
 - Compare the page block in `sap.ui.generic.app` with the Ex17 `manifest.json`: `sap.suite.ui.generic.template.AnalyticalListPage`, `tableType` `AnalyticalTable`, qualifier `Default`, auto hide, no smart variant management, single select. If it is a List Report, set the block as in Ex17 instead of regenerating, and adjust the template name in `.appGenInfo.json` and the app `README.md`.
+
+**Result 17.12.2026:** generated with `fiori-mcp` `generate_fiori_app_odata` (floorplan `FE_ALP`, name `saleskpi`, namespace `ztrainalpk`, UI5 1.136.23, no generated annotations), folder renamed to `fiorielements-FE/`. The floorplan was correct (`…:alp`), but this generator run differs from the Ex16/Ex17 one: it writes a real FLP sandbox (`webapp/test/flpSandbox.html` and three helper files) and points the npm scripts and `ui5*.yaml` to it, writes the real host and client into `ui5*.yaml`, `.appGenInfo.json` and the app `README.md`, and leaves out the ALP page settings (`qualifier`, `autoHide`, `smartVariantManagement`, `multiSelect`). Aligned with Ex17: config files copied from Ex17 with the new names (`package.json`, `.gitignore`, `.nvmrc`, `ui5*.yaml`, `ui5-deploy.yaml`, the two personal files), `webapp/test/` removed (the preview uses the virtual `test/flp.html` again), page settings added; afterwards `manifest.json` differs from Ex17 only in names and `toolsId`. `npm install`; `run_manifest_validation` valid; `run_ui5_linter` only `no-outdated-manifest-version` (accepted).
 
 Clean-up as in Ex16/Ex17: folder `fiorielements-FE/`, placeholders for host and client in `ui5*.yaml`, relative URLs in `.appGenInfo.json` and the app `README.md`, `.nvmrc` (`22`), `*.personal.yaml` in the app `.gitignore`, npm scripts `start-personal`, `deploy`, `deploy-test`, `undeploy` with `ui5-deploy.personal.yaml` (copy from Ex17), `run_manifest_validation`, `run_ui5_linter`.
 
@@ -402,9 +404,10 @@ One exercise per repository, so `main` is enough.
 - ✅ view and metadata extension written to `src/` from Ex17 for an abapGit pull (17.12.2026)
 - ✅ abapGit pull; view reactivated in ADT, service generated and registered in `$TMP`; service objects pushed (17.12.2026)
 - [ ] backend objects created and activated (company sandbox)
-- [ ] service registered as local object and verified (registered and `$metadata` checked; `_VAN` annotations open, see step 5)
+- ✅ service registered as local object and verified (17.12.2026)
 - [ ] backend pushed with abapGit
-- [ ] Fiori Elements app generated, cleaned and validated; visual filter rebuilt
+- ✅ Fiori Elements app generated, cleaned and validated (17.12.2026)
+- [ ] visual filter rebuilt
 - [ ] KPI added and tested live
 - [ ] deployed and tested in the sandbox
 
@@ -427,6 +430,8 @@ One exercise per repository, so `main` is enough.
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up in the browser without a restart.
 - **Backend via abapGit pull (Ex18, 17.12.2026):** DDLS/DDLX written from the Ex17 files in abapGit format were pulled without differences (the next abapGit push changed none of them). The pull activated the view **with a warning** and **without generating the `@OData.publish` service**; reactivating the view in ADT generated it. Afterwards the service registration in `/IWFND/MAINT_SERVICE` (`$TMP`) and the abapGit push work as usual (`IWSV`, `IWMO`, `IWVB`, one `SUSH` with `S_SERVICE` defaults only; no `SICF`/`IWSG`).
 - **Activation warning** *Literal for P_DISPLAYCURRENCY: Type/length/dec. incompatible for parameter passing to view SEPM_P_SALESORDERITEMCUBE*: the text literal `'USD'` (CHAR 3) is converted to the CUKY parameter. Same source as Ex16/Ex17, so considered harmless; not the reason for the missing service.
+- **Generator via `fiori-mcp` (Ex18, 17.12.2026):** `generate_fiori_app_odata` has no fields for qualifier, table settings, auto hide or smart variant management, and it writes a real FLP sandbox under `webapp/test/` plus real host and client into the tracked files. Align with the predecessor app right after generation (step 7). It also downloads the `_VAN` annotation document, which `download_odata_service_metadata` does not.
+- **Data point qualifier:** `@UI.dataPoint` on `GrossAmount` without an explicit qualifier produced `UI.DataPoint#GrossAmount` (open assumption resolved).
 - **Deploy (Ex17):** dry run first and check the target host. `fiori deploy` waits for a confirmation that a non-interactive shell cannot give: `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (build first; the npm scripts do that). `ui5-deploy.yaml` holds placeholders, `ui5-deploy.personal.yaml` the real values and is ignored (step 11).
 
 ---
