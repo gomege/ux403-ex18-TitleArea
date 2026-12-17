@@ -281,6 +281,8 @@ Rebuild the two `Common.ValueList` annotations of Ex17 (steps 8 and 9 there) for
 
 Expect a **hand edit**: in Ex17 `fiori-mcp` `list_functionality` offered nothing for `Common.ValueList` on this OData V2 ALP. Check it again briefly; otherwise copy the block from the Ex17 `webapp/annotations/annotation.xml`, change the names, keep the generated namespace alias, check it against `search_docs` and run `run_manifest_validation` and `run_ui5_linter`.
 
+**Result 17.12.2026:** `list_functionality` again offered nothing for `Common.ValueList`. `search_docs` (*Enhancing ValueList Annotations with PresentationVariantQualifier to Enable Visual Filters*) confirms the Ex17 approach. The Ex17 `annotation.xml` was taken over with the new names (the rest of the file is identical to the generated one); well-formed, `run_manifest_validation` valid, `run_ui5_linter` only the accepted finding.
+
 **Test:** content area and visual filter work as in Ex17; no KPI yet. With `start-mock` or `start-personal` running, annotation changes show up after a browser reload (no restart).
 
 ## 9. KPI model and `keyPerformanceIndicators` in `manifest.json`
@@ -319,6 +321,8 @@ First check whether the Fiori MCP server offers a KPI function (`list_functional
    ```
 
 Run `run_manifest_validation` and `run_ui5_linter`.
+
+**Result 17.12.2026:** `list_functionality` has no `keyPerformanceIndicators` setting. `search_docs` (*Creating Key Performance Indicator (KPI) Tags*, *Configuring the Title Area*) confirms the OData V2 entry `{ model, entitySet, qualifier }` in the ALP page settings, and that without `UI.KPI` the ALP uses the `UI.SelectionPresentationVariant` with the same qualifier. The generated default model has exactly the settings of the course figure, so `kpi` is a 1:1 copy. Both changes made by hand; `run_manifest_validation` valid, `run_ui5_linter` only the accepted finding.
 
 ## 10. Test the app
 
@@ -377,8 +381,8 @@ One exercise per repository, so `main` is enough.
 
 - **Ex16/Ex17 findings.** All open assumptions of Ex16 and Ex17 apply here too. Take over whatever they resolved.
 - **`@UI.dataPoint` in the metadata extension.** Expected to be allowed; if ADT rejects it, move it into the view.
-- **Data point qualifier.** The presentation variant references the data point with qualifier `GrossAmount`. `@UI.dataPoint` on the field without an explicit qualifier is expected to produce `UI.DataPoint#GrossAmount` (qualifier = field name). Check in the annotation document; if not, add `qualifier: 'GrossAmount'`.
-- **KPI model settings.** The course figure shows `defaultBindingMode: TwoWay` and `refreshAfterChange: false`; the generated default model may differ. Copy the generated one.
+- ~~**Data point qualifier.**~~ Resolved 17.12.2026 (`UI.DataPoint#GrossAmount` generated). It was expected that `@UI.dataPoint` without a qualifier produces `#GrossAmount` (qualifier = field name).
+- ~~**KPI model settings.**~~ Resolved 17.12.2026: the generated default model has the same settings as the course figure.
 - **Mock mode.** Without aggregation the KPI value in mock mode is not the real total. Live preview is the reference.
 
 ---
@@ -386,7 +390,7 @@ One exercise per repository, so `main` is enough.
 ## Course Errata
 
 - None found so far. Task 2.1 still says *SAP Cloud Platform trial*; the current name is SAP BTP trial.
-- Note: the KPI tag shows *SBC*, the initials of the data point title *Sales by Customers*; the course does not say where the abbreviation comes from.
+- Note: the KPI tag shows *SBC*, the initials of the data point title *Sales by Customers*; the course does not say where the abbreviation comes from. The SAP documentation does (*Creating KPI Tags*): one word → first three letters, two words → first letter of each, three or more → first letters of the first three words.
 
 ---
 
@@ -407,8 +411,8 @@ One exercise per repository, so `main` is enough.
 - ✅ service registered as local object and verified (17.12.2026)
 - [ ] backend pushed with abapGit
 - ✅ Fiori Elements app generated, cleaned and validated (17.12.2026)
-- [ ] visual filter rebuilt
-- [ ] KPI added and tested live
+- ✅ visual filter rebuilt and KPI added, validated (17.12.2026)
+- ✅ visual filter and KPI tag tested live (17.12.2026)
 - [ ] deployed and tested in the sandbox
 
 ---
@@ -426,6 +430,7 @@ One exercise per repository, so `main` is enough.
 - **abapGit staging (Ex16):** if the service registration lands in the abapGit package, `SICF`, `IWSG` and a second `SUSH` are pushed, and the `SICF` file name contains system ID and client. Check the staging list before the first push and decide: `$TMP` (repository stays public) or keep it in the transport (repository private, as Ex16).
 - **Empty ALP filter area (Ex16):** without `@UI.selectionField` or a visual filter the filter bar only shows *Adapt Filters* / *Go*.
 - **Wrong floorplan from the generator (Ex17):** generator 1.20.4 produced a *List Report Page V2* (`sap.suite.ui.generic.template.ListReport`, `ResponsiveTable`, `@sap/generator-fiori:lrop`) instead of an ALP. Check that `sourceTemplate.id` ends in `:alp` right after generation and compare the page block with the Ex17 `manifest.json` (step 7).
+- **MCP manifest settings (Ex18):** `list_functionality` does offer the ALP page settings `table.qualifier`, `autoHide`, `multiSelect` and `filterBar.smartVariantManagement`; next time set them through `get_functionality_details` / `execute_functionality` instead of by hand (step 7).
 - **No MCP function for value lists or KPIs (Ex17):** for this OData V2 ALP, `fiori-mcp` `list_functionality` offers only manifest settings and V4 building blocks: nothing for `Common.ValueList` and no `keyPerformanceIndicators` setting. Expect hand edits in `annotation.xml` and `manifest.json`, checked against `search_docs` and validated with `run_manifest_validation` and `run_ui5_linter` (steps 8 and 9).
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up in the browser without a restart.
 - **Backend via abapGit pull (Ex18, 17.12.2026):** DDLS/DDLX written from the Ex17 files in abapGit format were pulled without differences (the next abapGit push changed none of them). The pull activated the view **with a warning** and **without generating the `@OData.publish` service**; reactivating the view in ADT generated it. Afterwards the service registration in `/IWFND/MAINT_SERVICE` (`$TMP`) and the abapGit push work as usual (`IWSV`, `IWMO`, `IWVB`, one `SUSH` with `S_SERVICE` defaults only; no `SICF`/`IWSG`).
