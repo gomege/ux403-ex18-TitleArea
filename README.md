@@ -6,7 +6,7 @@ The **title area** of an Analytical List Page (ALP) gets a **KPI tag** *SBC* (*S
 
 In the course, this exercise extends the view `ZCDS_UX403_ALP_##` and the app from Ex16/Ex17. Here it is built as an **independent copy**: the Ex17 final state under new names, plus the Ex18 changes. Ex16 and Ex17 stay unchanged.
 
-**State of this repository: ready for the backend (17.12.2026).** Names, app ID and the checklist *Before Scaffolding* are confirmed; the package exists and is linked with abapGit. The view, the metadata extension and the Fiori Elements app do not exist yet. See [Status](#status).
+**State of this repository: finished (17.12.2026).** Backend, app, visual filter and KPI tag work; the app is deployed as BSP `ZUX403_ALPK` and tested in the sandbox. See [Status](#status) and [Reusable route](#reusable-route-from-ex18). See [Status](#status).
 
 ---
 
@@ -360,6 +360,19 @@ Live preview (`start-personal`) is the reference; mock data does not aggregate. 
 
 ---
 
+## Reusable Route (from Ex18)
+
+The route used here, for the next exercises:
+
+1. **Backend source into `src/`** in abapGit format (`.ddls.asddls`, `.ddls.xml` with BOM, `.ddls.baseinfo`, `.ddlx.asddlxs`, `.ddlx.xml`), taken from a tested predecessor; no service files. Commit and push.
+2. **Sandbox:** abapGit **Pull**, then **reactivate the view in ADT** (the pull does not generate the `@OData.publish` service), register the service in `$TMP`, abapGit push (service files come back).
+3. **Metadata:** `fiori-mcp` `list_sap_systems` and `download_odata_service_metadata` (with the user's OK).
+4. **App:** `generate_fiori_app_odata`, folder renamed to `fiorielements-FE/`; check the floorplan; align config files, npm scripts and page settings with the predecessor app; remove `webapp/test/`; no host or client in tracked files; `npm install`.
+5. **Extensions:** `list_functionality` first; otherwise hand edits checked with `search_docs`; then `run_manifest_validation` and `run_ui5_linter`.
+6. **Test** live (`start-personal`), **deploy** dry run (check the target), deploy, test in the sandbox.
+
+---
+
 ## Conventions Carried Over
 
 | From Ex16/Ex17 | Here |
@@ -413,7 +426,8 @@ One exercise per repository, so `main` is enough.
 - ✅ Fiori Elements app generated, cleaned and validated (17.12.2026)
 - ✅ visual filter rebuilt and KPI added, validated (17.12.2026)
 - ✅ visual filter and KPI tag tested live (17.12.2026)
-- [ ] deployed and tested in the sandbox
+- ✅ deployed to the sandbox (17.12.2026): dry run without problems, then BSP `ZUX403_ALPK` created in `$ZCODE_UX403_UI`, application index updated
+- ✅ tested in the sandbox (17.12.2026)
 
 ---
 
