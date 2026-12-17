@@ -113,7 +113,7 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 
 Same as the Ex16/Ex17 view; only names and label differ. Take over any fix made there (for example currency semantics) before activating.
 
-**Route used in Ex18 (trial):** the view and the metadata extension (step 3) were written into `src/` from the Ex17 files, in abapGit format, and pushed to GitHub. In the sandbox: abapGit → this repository → **Pull** (creates and activates both objects; a transport request may be asked). Then check that the service `ZCDS_UX403_ALPK_00_CDS` exists; if not, activate the view again in ADT. The service files (`IWSV`, `IWMO`, `IWVB`, maybe `SUSH`) are not in the first version; they come with the push in step 6.
+**Route used in Ex18 (trial):** the view and the metadata extension (step 3) were written into `src/` from the Ex17 files, in abapGit format, and pushed to GitHub. In the sandbox: abapGit → this repository → **Pull** (creates and activates both objects; a transport request may be asked). **Then activate the view again in ADT (Ctrl+F3):** the abapGit activation does not generate the `@OData.publish` service (result 17.12.2026). The service files (`IWSV`, `IWMO`, `IWVB`, maybe `SUSH`) are not in the first version; they come with the push in step 6.
 
 ```abap
 @AbapCatalog.sqlViewName: 'ZCDSUX403ALPK00'
@@ -245,6 +245,7 @@ Activate.
 - `$metadata` of `/sap/opu/odata/sap/ZCDS_UX403_ALPK_00_CDS/` contains the entity set `ZCDS_UX403_ALPK_00` with aggregation metadata.
 - `ZCDS_UX403_ALPK_00_CDS_VAN` additionally contains `UI.SelectionPresentationVariant#KPISalesByCustomer`, `UI.PresentationVariant#KPISalesByCustomer`, `UI.Chart#ChartKPISalesByCustomer`, `UI.SelectionVariant#KPISalesByCustomer` and `UI.DataPoint#GrossAmount` with title *Sales by Customers*.
 - If the old state is returned, clear the caches (`/IWFND/CACHE_CLEANUP`, `/IWBEP/CACHE_CLEANUP`).
+- **Result 17.12.2026:** `$metadata` checked with `fiori-mcp` `download_odata_service_metadata`: entity set `ZCDS_UX403_ALPK_00` with `sap:semantics="aggregate"`, 7 dimensions, 1 measure (`GrossAmount`). The tool downloads only `$metadata`, not the `_VAN` annotation document; the KPI annotations are checked in the annotation file the generator downloads in step 7 (`webapp/localService/`).
 
 ## 6. Push the backend with abapGit
 
@@ -399,8 +400,9 @@ One exercise per repository, so `main` is enough.
 - ✅ checklist *Before Scaffolding* completed (17.12.2026)
 - ✅ package created and linked with abapGit (initial push 17.12.2026)
 - ✅ view and metadata extension written to `src/` from Ex17 for an abapGit pull (17.12.2026)
+- ✅ abapGit pull; view reactivated in ADT, service generated and registered in `$TMP`; service objects pushed (17.12.2026)
 - [ ] backend objects created and activated (company sandbox)
-- [ ] service registered as local object and verified
+- [ ] service registered as local object and verified (registered and `$metadata` checked; `_VAN` annotations open, see step 5)
 - [ ] backend pushed with abapGit
 - [ ] Fiori Elements app generated, cleaned and validated; visual filter rebuilt
 - [ ] KPI added and tested live
@@ -423,6 +425,8 @@ One exercise per repository, so `main` is enough.
 - **Wrong floorplan from the generator (Ex17):** generator 1.20.4 produced a *List Report Page V2* (`sap.suite.ui.generic.template.ListReport`, `ResponsiveTable`, `@sap/generator-fiori:lrop`) instead of an ALP. Check that `sourceTemplate.id` ends in `:alp` right after generation and compare the page block with the Ex17 `manifest.json` (step 7).
 - **No MCP function for value lists or KPIs (Ex17):** for this OData V2 ALP, `fiori-mcp` `list_functionality` offers only manifest settings and V4 building blocks: nothing for `Common.ValueList` and no `keyPerformanceIndicators` setting. Expect hand edits in `annotation.xml` and `manifest.json`, checked against `search_docs` and validated with `run_manifest_validation` and `run_ui5_linter` (steps 8 and 9).
 - **Live reload (Ex17):** with `start-mock` or `start-personal` running, changes to `annotation.xml` and `manifest.json` show up in the browser without a restart.
+- **Backend via abapGit pull (Ex18, 17.12.2026):** DDLS/DDLX written from the Ex17 files in abapGit format were pulled without differences (the next abapGit push changed none of them). The pull activated the view **with a warning** and **without generating the `@OData.publish` service**; reactivating the view in ADT generated it. Afterwards the service registration in `/IWFND/MAINT_SERVICE` (`$TMP`) and the abapGit push work as usual (`IWSV`, `IWMO`, `IWVB`, one `SUSH` with `S_SERVICE` defaults only; no `SICF`/`IWSG`).
+- **Activation warning** *Literal for P_DISPLAYCURRENCY: Type/length/dec. incompatible for parameter passing to view SEPM_P_SALESORDERITEMCUBE*: the text literal `'USD'` (CHAR 3) is converted to the CUKY parameter. Same source as Ex16/Ex17, so considered harmless; not the reason for the missing service.
 - **Deploy (Ex17):** dry run first and check the target host. `fiori deploy` waits for a confirmation that a non-interactive shell cannot give: `npx fiori deploy --config ui5-deploy.personal.yaml [--testMode true] --yes` runs through (build first; the npm scripts do that). `ui5-deploy.yaml` holds placeholders, `ui5-deploy.personal.yaml` the real values and is ignored (step 11).
 
 ---
