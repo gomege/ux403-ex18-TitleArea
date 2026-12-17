@@ -113,6 +113,8 @@ This repository is **independent**: no shared Git history, no submodule, no shar
 
 Same as the Ex16/Ex17 view; only names and label differ. Take over any fix made there (for example currency semantics) before activating.
 
+**Route used in Ex18 (trial):** the view and the metadata extension (step 3) were written into `src/` from the Ex17 files, in abapGit format, and pushed to GitHub. In the sandbox: abapGit → this repository → **Pull** (creates and activates both objects; a transport request may be asked). Then check that the service `ZCDS_UX403_ALPK_00_CDS` exists; if not, activate the view again in ADT. The service files (`IWSV`, `IWMO`, `IWVB`, maybe `SUSH`) are not in the first version; they come with the push in step 6.
+
 ```abap
 @AbapCatalog.sqlViewName: 'ZCDSUX403ALPK00'
 @AbapCatalog.compiler.compareFilter: true
@@ -396,6 +398,7 @@ One exercise per repository, so `main` is enough.
 - ✅ names and app ID confirmed (17.12.2026)
 - ✅ checklist *Before Scaffolding* completed (17.12.2026)
 - ✅ package created and linked with abapGit (initial push 17.12.2026)
+- ✅ view and metadata extension written to `src/` from Ex17 for an abapGit pull (17.12.2026)
 - [ ] backend objects created and activated (company sandbox)
 - [ ] service registered as local object and verified
 - [ ] backend pushed with abapGit

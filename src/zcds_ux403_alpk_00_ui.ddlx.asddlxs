@@ -1,0 +1,71 @@
+@Metadata.layer: #CORE
+@UI.selectionPresentationVariant: [ { qualifier:                    'Default',
+                                      presentationVariantQualifier: 'Default',
+                                      selectionVariantQualifier:    'Default' },
+                                    // Ex18: KPI
+                                    { qualifier:                    'KPISalesByCustomer',
+                                      presentationVariantQualifier: 'KPISalesByCustomer',
+                                      selectionVariantQualifier:    'KPISalesByCustomer' } ]
+@UI.presentationVariant: [ { qualifier:      'Default',
+                             visualizations: [ { type: #AS_CHART, qualifier: 'ChartDefault' } ] },
+                           // Ex17: visual filter
+                           { qualifier:      'VisualFilter',
+                             text:           'Filter: Sales by Product Category',
+                             visualizations: [ { type: #AS_CHART, qualifier: 'ChartVFSalesByCategory' } ] },
+                           // Ex18: KPI chart and data point
+                           { qualifier:      'KPISalesByCustomer',
+                             text:           'KPI: Sales by Customer',
+                             visualizations: [ { type: #AS_CHART,     qualifier: 'ChartKPISalesByCustomer' },
+                                               { type: #AS_DATAPOINT, qualifier: 'GrossAmount' } ] } ]
+@UI.chart: [ { qualifier:           'ChartDefault',
+               title:               'Sales by Customer',
+               chartType:           #COLUMN,
+               dimensions:          [ 'Customer', 'ProductCategory' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'Customer',        role: #CATEGORY },
+                                      { dimension: 'ProductCategory', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1, asDataPoint: false } ] },
+             // Ex17: bar chart of the visual filter
+             { qualifier:           'ChartVFSalesByCategory',
+               title:               'Sales by Product Category',
+               chartType:           #BAR,
+               dimensions:          [ 'ProductCategory' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'ProductCategory', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1, asDataPoint: false } ] },
+             // Ex18: KPI card chart
+             { qualifier:           'ChartKPISalesByCustomer',
+               title:               'Sales by Customer',
+               chartType:           #COLUMN,
+               dimensions:          [ 'Customer' ],
+               measures:            [ 'GrossAmount' ],
+               dimensionAttributes: [ { dimension: 'Customer', role: #CATEGORY } ],
+               measureAttributes:   [ { measure: 'GrossAmount', role: #AXIS_1 } ] } ]
+@UI.selectionVariant: [ { qualifier: 'Default', text: 'Default' },
+                        // Ex18: KPI
+                        { qualifier: 'KPISalesByCustomer', text: 'KPI Sales by Customer' } ]
+annotate view ZCDS_UX403_ALPK_00 with
+{
+  @UI.lineItem: [ { position: 10 } ]
+  SalesOrder;
+
+  @UI.lineItem: [ { position: 20 } ]
+  SalesOrderItem;
+
+  @UI.lineItem: [ { position: 30 } ]
+  Product;
+
+  @UI.lineItem:       [ { position: 40 } ]
+  @UI.selectionField: [ { position: 10 } ]   // Ex17: shows the visual filter in the filter area
+  ProductCategory;
+
+  @UI.lineItem: [ { position: 50 } ]
+  Customer;
+
+  @UI.lineItem:        [ { position: 60 } ]
+  @UI.dataPoint.title: 'Sales by Customers'   // Ex18: data point of the KPI
+  GrossAmount;
+
+  @UI.hidden: true
+  Currency;
+}
